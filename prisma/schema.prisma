@@ -1,0 +1,39 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario{
+  id Int @id @default(autoincrement())
+  nome String
+  email String @unique
+  senha String
+  saldo Float @default(0)
+  criadoEm DateTime @default(now())
+
+  transacoesEnviadas Transacao[] @relation("envio")
+  transacoesRecebidas Transacao[] @relation("recebimento")
+}
+
+model Transacao{
+  id Int @id @default(autoincrement())
+  valor Float
+  tipo String
+  revertida Boolean @default(false)
+  criadaEm DateTime @default(now())
+
+  identificadorRemetente Int?
+  identificadorDestinatario Int?
+
+  remetente Usuario? @relation("envio", fields: [identificadorRemetente], references: [id])
+  destinatario Usuario? @relation("recebimento", fields: [identificadorDestinatario], references: [id])
+}
+
+
+
+
